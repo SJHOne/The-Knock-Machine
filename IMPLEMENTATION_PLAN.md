@@ -1,6 +1,6 @@
 # The Knock Machine (VST3)
 
-**Status, 2026-12-27:** 0.2.0 has its rendered window, Help, About and manual. Steps 2 to 5 are done, committed here only: no GitHub yet. **Next: Stephen tries it in Cubase and the Studio, and says whether to publish.** There is no release script yet: copy the one in `Lampshade Oscillator\release`.
+**Status, 2026-12-27:** 0.2.1 has its rendered window, Help, About and manual. Steps 2 to 5 are done, committed here only: no GitHub yet. **Next: Stephen tries it in Cubase and the Studio, and says whether to publish.** There is no release script yet: copy the one in `Lampshade Oscillator\release`.
 
 A percussion instrument: short sounds of striking and knocking, all synthesized. Asked for by Stephen: tribal drums, wood blocks, claves and the like. The gong goes to the Lampshade Oscillator.
 

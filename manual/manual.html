@@ -135,13 +135,13 @@ h1.on { break-before: auto; margin-top: 7mm; } td:first-child { white-space: now
 <li>Click a hole to put in a hard peg. Click again to make it soft, and a third time to take it out. A right click takes it out at once. Drag to do several.</li>
 <li>Set <b>Turning</b> to <b>Always</b> to hear it now, or to <b>With the song</b>.</li>
 </ol>
-<div class="note"><p><b>Turning it by hand.</b> You see only the front of the barrel. While it is still, drag its numbers up or down, or use the mouse wheel, to bring the rest round.</p></div>
+<div class="note"><p><b>Turning it by hand.</b> You see only the front of the barrel. While it is stopped, drag its numbers up or down, or use the mouse wheel, to bring the rest round.</p></div>
 <h2>Lay it flat</h2>
 <p><b class="k">Lay it flat</b> shows the same pegs as a chart, with every place in sight. This is easier when the barrel is turning fast. The gold line is the place that is playing. <b class="k">Roll it up</b> brings the barrel back.</p>
 <fig src="flat" crop="14,386,804,276" part=" chart" wide="86">The same pattern, laid flat.</fig>
 <h2>How it turns</h2>
 <table class="tight"><tr><th>Control</th><th>What it does</th></tr>
-<tr><td>Turning</td><td class="w"><b>Still:</b> it does nothing. <b>With the song:</b> it turns while the song plays, and place 1 falls on the first beat of the song. <b>Always:</b> it turns by itself too</td></tr>
+<tr><td>Turning</td><td class="w"><b>Stopped:</b> it does not turn. <b>With the song:</b> it turns while the song plays, and place 1 falls on the first beat of the song. <b>Always:</b> it turns by itself too</td></tr>
 <tr><td>Step</td><td class="w">The time from one place to the next, as a part of a bar of four beats. It follows the song’s tempo</td></tr>
 <tr><td>Places round</td><td class="w">How many places there are before the pattern comes round again, from 2 to 16. Pegs beyond that are kept, but do not play</td></tr>
 <tr><td>Swing</td><td class="w">How late every other place is</td></tr></table>
@@ -162,7 +162,7 @@ h1.on { break-before: auto; margin-top: 7mm; } td:first-child { white-space: now
 <li>Cards are saved with the song. They leave <b>Output</b> and <b>Turning</b> alone, so you can change cards while the barrel plays.</li>
 </ul>
 <h2>WAV files</h2>
-<p><b>Drag as WAV</b> and <b>Save as WAV</b> make a file of the last blow. If <b>Turning</b> is not on <b>Still</b> and there are pegs, they make two turns of the pattern instead, and let it ring out. Dragged files are kept in <b>Documents\The Knock Machine</b>.</p>
+<p><b>Drag as WAV</b> and <b>Save as WAV</b> make a file of the last blow. If <b>Turning</b> is not on <b>Stopped</b> and there are pegs, they make two turns of the pattern instead, and let it ring out. Dragged files are kept in <b>Documents\The Knock Machine</b>.</p>
 <h2>The presets</h2>
 <table class="tight"><tr><th>Preset</th><th>What it shows</th></tr>
 <tr><td>Everything as first made</td><td class="w">The standard settings, and no pegs</td></tr>
@@ -186,8 +186,8 @@ h1.on { break-before: auto; margin-top: 7mm; } td:first-child { white-space: now
 <table class="tight"><tr><th>What happens</th><th>What to look at</th></tr>
 <tr><td>No sound at all</td><td class="w">Check <b>Output</b>, the thing’s own <b>Level</b>, and whether the track is switched on</td></tr>
 <tr><td>Keys do nothing</td><td class="w">Check the track’s MIDI input and its monitor or record button. Keys G2 to B2 have nothing on them</td></tr>
-<tr><td>The barrel does not turn</td><td class="w"><b>Turning</b> may be on <b>Still</b>. On <b>With the song</b>, it waits for the song to play</td></tr>
-<tr><td>A pattern plays by itself</td><td class="w">Set <b>Turning</b> to <b>Still</b></td></tr>
+<tr><td>The barrel does not turn</td><td class="w"><b>Turning</b> may be on <b>Stopped</b>. On <b>With the song</b>, it waits for the song to play</td></tr>
+<tr><td>A pattern plays by itself</td><td class="w">Set <b>Turning</b> to <b>Stopped</b></td></tr>
 <tr><td>Some pegs never play</td><td class="w">They are beyond <b>Places round</b>. Turn it up to see them</td></tr>
 <tr><td>Help does nothing</td><td class="w">Windows needs a program that opens PDF files. The manual is inside the <b>The Knock Machine.vst3</b> folder, in <b>Contents\Resources</b></td></tr></table>
 

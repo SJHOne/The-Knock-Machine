@@ -29,7 +29,7 @@ void Pad::paint (Graphics& g)
 
 // The barrel.
 static constexpr float strikes = MathConstants<float>::pi / 4;          // how far above its middle the hammers touch it
-static const char* const barrelTip = "Click a hole to put in a peg that strikes hard, again to make it a soft one, and again to take it out. Drag to do several. While the barrel is still, turn it by its numbers or with the mouse wheel";
+static const char* const barrelTip = "Click a hole to put in a peg that strikes hard, again to make it a soft one, and again to take it out. Drag to do several. While the barrel is stopped, turn it by its numbers or with the mouse wheel";
 Pegs::Pegs (KnockProcessor& p) : processor (p) { setTitle ("The barrel"); setTooltip (barrelTip); }
 Point<float> Pegs::centre (int kind, int at) const
 {
