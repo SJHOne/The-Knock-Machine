@@ -52,7 +52,7 @@ void KnockProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer& messa
     if (turn == 2 || (turn == 1 && playing))
     {
         const double step = stepBeats ((int) value ("step")), each = tempo / 60 / getSampleRate() / step, from = playing ? beat / step : free; const int round = (int) value ("round");
-        knock::Barrel::turn (from, each, total, round, value ("swing") / 10, [&] (int at, int place) { if (count < (int) hits.size()) hits[(size_t) count++] = { at, place }; }); free = from + each * total; const int now = (int) std::floor (free - each); top = ((now % round) + round) % round;
+        knock::Barrel::turn (from, each, total, round, value ("swing") / 10, [&] (int at, int place) { if (count < (int) hits.size()) hits[(size_t) count++] = { at, place }; }); free = from + each * total; position = free; const int now = (int) std::floor (free - each); top = ((now % round) + round) % round;
     }
     else { free = 0; top = -1; }
     for (int i = 0; i < total; ++i)

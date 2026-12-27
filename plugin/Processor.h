@@ -41,7 +41,7 @@ public:
     bool writeWav (const juce::File&) const; juce::AudioBuffer<float> rendered (double rate) const;
 
     juce::AudioProcessorValueTreeState state; knock::Settings settings (bool still = false) const;
-    std::atomic<int> changes { 0 }, lastKind { 0 }, heard { -1 /* the last key */ }, top { -1 /* the place at the top of the barrel */ }; std::atomic<float> lastHard { .8f }, loud { 0 }; std::atomic<double> lastRatio { 1 }; std::array<std::atomic<float>, knock::things> glow {};
+    std::atomic<int> changes { 0 }, lastKind { 0 }, heard { -1 /* the last key */ }, top { -1 /* the place at the top of the barrel */ }; std::atomic<float> lastHard { .8f }, loud { 0 }; std::atomic<double> lastRatio { 1 }, position { 0 /* of the barrel, in places, as far as it has turned */ }; std::atomic<bool> flat { false /* the window shows the barrel unrolled */ }; std::array<std::atomic<float>, knock::things> glow {};
 private:
     float value (const char* name) const { return state.getRawParameterValue (name)->load(); } void put (juce::RangedAudioParameter&, float); std::array<std::array<std::atomic<float>*, parts>, knock::things> own {}; std::array<std::atomic<uint32_t>, knock::things> pegs {}; std::array<juce::ValueTree, stores> store;
     static bool stays (const juce::String& name) { return name == "output" || name == "turn"; }         // cards and presets leave these alone

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(TheKnockMachine VERSION 0.1.1 LANGUAGES C CXX)
+project(TheKnockMachine VERSION 0.2.0 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -27,6 +27,9 @@ if(KNOCK_BUILD_PLUGIN)
     GIT_SHALLOW ON)
   FetchContent_MakeAvailable(JUCE)
 
+  # Rendered artwork, made by art/bench.py and art/pack.py.
+  file(GLOB KNOCK_IMAGES CONFIGURE_DEPENDS art/images/*)
+  juce_add_binary_data(artwork HEADER_NAME ArtData.h NAMESPACE artdata SOURCES ${KNOCK_IMAGES})
 
   # The codes identify the plugin inside saved songs. Never change them.
   juce_add_plugin(TheKnockMachine
@@ -45,15 +48,19 @@ if(KNOCK_BUILD_PLUGIN)
   target_compile_definitions(TheKnockMachine PUBLIC
     JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0 JUCE_USE_CUSTOM_PLUGIN_STANDALONE_APP=1)
   target_link_libraries(TheKnockMachine
-    PRIVATE knock_dsp juce::juce_audio_utils
+    PRIVATE knock_dsp artwork juce::juce_audio_utils
     PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
 
+  # The manual goes with each, for the Help button.
+  set(KNOCK_MANUAL "${CMAKE_CURRENT_SOURCE_DIR}/manual/The Knock Machine Manual.pdf")
+  add_custom_command(TARGET TheKnockMachine_VST3 POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different "${KNOCK_MANUAL}" "$<TARGET_FILE_DIR:TheKnockMachine_VST3>/../Resources/The Knock Machine Manual.pdf" VERBATIM)
+  add_custom_command(TARGET TheKnockMachine_Standalone POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different "${KNOCK_MANUAL}" "$<TARGET_FILE_DIR:TheKnockMachine_Standalone>" VERBATIM)
 
 
   # The plugin's own code: saving, presets, and working it with pretend mouse events.
   juce_add_console_app(plugin_tests PRODUCT_NAME "plugin_tests")
   target_sources(plugin_tests PRIVATE tests/plugin_tests.cpp)
-  target_link_libraries(plugin_tests PRIVATE TheKnockMachine knock_dsp juce::juce_audio_utils)
+  target_link_libraries(plugin_tests PRIVATE TheKnockMachine knock_dsp artwork juce::juce_audio_utils)
   add_test(NAME plugin COMMAND plugin_tests)
 
   # Loads the built VST3 as a DAW would.
