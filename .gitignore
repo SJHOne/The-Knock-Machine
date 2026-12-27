@@ -1,0 +1,7 @@
+build/
+tools/
+# For measuring only: other people's recordings.
+*.mp3
+*.wav
+trial/*.png
+__pycache__/
