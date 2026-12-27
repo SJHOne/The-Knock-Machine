@@ -29,4 +29,4 @@ Each thing is a set of modes, with the ratios of its kind from textbooks: a roun
 ## Order of work
 1. Stephen listens and chooses. 2. Engine in plain C++ with tests. 3. Plugin with a plain window, tried in Cubase. 4. Rendered window. 5. Manual, Help, About; GitHub when asked.
 
-The gong is a separate small job: a ninth thing in the Lampshade Oscillator, added at the end of its list so that songs keep their places.
+The gong is in the Lampshade Oscillator 0.2.0, with an orchestral cymbal (2026-12-27). Both were fitted to CC0 recordings, not taken from trial 12.
