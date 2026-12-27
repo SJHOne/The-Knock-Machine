@@ -1,0 +1,21 @@
+THE KNOCK MACHINE
+A VST3 instrument for 64-bit Windows 10 or later, and a program that runs alone.
+
+TO INSTALL THE PLUGIN
+1. Close your music program.
+2. Copy the "The Knock Machine.vst3" folder into this one, making it if it is not there:
+     %LOCALAPPDATA%\Programs\Common\VST3
+   (Paste that line into the address bar of File Explorer.)
+3. Start your music program. If the plugin is not listed, scan for plugins again.
+
+WITHOUT A MUSIC PROGRAM, run "The Knock Machine.exe". It listens to every MIDI keyboard that is plugged in.
+
+The manual is "The Knock Machine Manual.pdf", beside this file. The Help button opens it too.
+
+TO BEGIN, click on the great drum.
+Then choose "Round the fire" from the list at the top, and set Turning to Always.
+
+LICENCE
+Copyright (C) 2026 Stephen Hobley. Free software, with no warranty, under the GNU Affero General Public License, version 3: see LICENSE.txt and NOTICE.txt.
+
+An independent work, not made or endorsed by the BBC.

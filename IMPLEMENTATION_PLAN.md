@@ -1,6 +1,6 @@
 # The Knock Machine (VST3)
 
-**Status, 2026-12-27:** 0.2.1 has its rendered window, Help, About and manual. Steps 2 to 5 are done, committed here only: no GitHub yet. **Next: Stephen tries it in Cubase and the Studio, and says whether to publish.** There is no release script yet: copy the one in `Lampshade Oscillator\release`.
+**Status, 2026-12-27:** 0.2.1 has its rendered window, Help, About and manual. Steps 2 to 5 are done, public on GitHub and on the web page at Stephen's wish. **Next: his opinion of the sounds.** `release/Make release.bat` makes a release.
 
 A percussion instrument: short sounds of striking and knocking, all synthesized. Asked for by Stephen: tribal drums, wood blocks, claves and the like. The gong goes to the Lampshade Oscillator.
 
@@ -19,8 +19,8 @@ Each thing is a set of modes, with the ratios of its kind from textbooks: a roun
 ## What is built
 - **Eighteen things,** on keys C1 to C#2 (36 to 49), and five temple blocks on D2 to F#2 (50 to 54; the middle one is on G#1 too). 55 to 59 are left for more. From C3 (60) upwards the keys play tunes on the chosen thing, in tune, in the octave that suits it. Each has pitch, ring, stick, place, bend, level and side.
 - **Strike by mouse:** where it is clicked is where it is struck; draw back for a softer or harder blow.
-- **The barrel:** a row of up to 16 pegs for each thing, hard or soft; still, with the song, or always turning. **Stephen confirmed it on 2026-12-27, and asked for it as a rotating wooden drum with wooden pegs.** Drawn so in 0.2.0; "Lay it flat" shows all the places as a chart. It is off to begin with. Afterwards songs would depend on it.
-- Filter, tape, echo, plate; eight cards that keep everything with its pegs; ten presets with patterns of our own; save or drag as WAV (a blow, or two turns of the barrel).
+- **The barrel:** a row of up to 16 pegs for each thing, hard or soft; stopped, with the song, or always turning. **Stephen confirmed it on 2026-12-27, and asked for it as a rotating wooden drum with wooden pegs.** Drawn so in 0.2.0; "Lay it flat" shows all the places as a chart. It is off to begin with. Afterwards songs would depend on it.
+- Filter, tape, echo, plate; eight cards that keep everything with its pegs; eleven presets with patterns of our own; save or drag as WAV (a blow, or two turns of the barrel).
 - `trial/against.py` compares the engine with the trials: within 2.5 dB in every octave. `tests/check.sh` runs every check, pluginval too, after a build in `build/full`.
 - **The door** (Stephen, of 0.1.0: "a bit dull") is fitted to measured knocks: `trial/knocks.py` measures, `trial/door.py` fits. The recordings, from Wikimedia Commons, are in `E:\Claude\The Knock Machine Sources`, for measuring only. Two knuckles, 4 ms apart.
 - **MIDI alone:** `plugin/Standalone.cpp` opens every MIDI keyboard; JUCE's own start-up leaves them off. The rest of the family still uses JUCE's.
