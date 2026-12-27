@@ -15,9 +15,9 @@ void look::Style::drawRotarySlider (Graphics& g, int x, int y, int w, int h, flo
 }
 
 // The things.
-static Colour colourOf (int kind) { static const uint32 c[] { 0xffd9c7a0, 0xffe2d3b2, 0xffe2d3b2, 0xffe2d3b2, 0xffcfae7c, 0xffe8dcc0, 0xff8a4a26, 0xffb07a42, 0xffa53a28, 0xff6f4426, 0xff56714f, 0xff3a2620, 0xff6d4a30, 0xffa9b0b2 }; return Colour (c[kind]); }
-Pad::Pad (KnockProcessor& p, int k) : processor (p), kind (k) { setTitle (knock::thing (k).name); setMouseCursor (MouseCursor::PointingHandCursor); setTooltip (String (knock::thing (k).name) + ", key " + KnockProcessor::noteName (KnockProcessor::firstKey + k) + (knock::thing (k).skin ? ". Click to strike it: in the middle it is deep, at the edge it is thin" : ". Click to strike it: to the left it is duller, to the right brighter") + ". For a softer or harder blow, press, draw back a little or a lot, and let go"); }
-Rectangle<float> Pad::shape() const { const auto r = getLocalBounds().toFloat(); return knock::thing (kind).skin ? Rectangle<float> (74, 74).withCentre ({ r.getCentreX(), 45 }) : Rectangle<float> (r.getWidth() - 34, 38).withCentre ({ r.getCentreX(), 45 }); }
+static Colour colourOf (int kind) { static const uint32 c[] { 0xffd9c7a0, 0xffe2d3b2, 0xffe2d3b2, 0xffe2d3b2, 0xffcfae7c, 0xffe8dcc0, 0xff8a4a26, 0xffb07a42, 0xffa53a28, 0xff6f4426, 0xff56714f, 0xff3a2620, 0xff6d4a30, 0xffa9b0b2, 0xffa53a28, 0xffa53a28, 0xffa53a28, 0xffa53a28 }; return Colour (c[kind]); }
+Pad::Pad (KnockProcessor& p, int k) : processor (p), kind (k) { setTitle (knock::thing (k).name); setMouseCursor (MouseCursor::PointingHandCursor); setTooltip (String (knock::thing (k).name) + ", key " + KnockProcessor::noteName (KnockProcessor::keyOf (k)) + (knock::thing (k).skin ? ". Click to strike it: in the middle it is deep, at the edge it is thin" : ". Click to strike it: to the left it is duller, to the right brighter") + ". For a softer or harder blow, press, draw back a little or a lot, and let go"); }
+Rectangle<float> Pad::shape() const { const auto r = getLocalBounds().toFloat(); return knock::thing (kind).skin ? Rectangle<float> (74, 74).withCentre ({ r.getCentreX(), 45 }) : Rectangle<float> (kind >= knock::temple1 || kind == knock::templeBlock ? 92 - 32 * (float) std::log2 (knock::thing (kind).tone / 280) : r.getWidth() - 24, 38).withCentre ({ r.getCentreX(), 48 }); }
 float Pad::placeAt (Point<float> p) const { const auto s = shape(); if (knock::thing (kind).skin) { const float d = p.getDistanceFrom (s.getCentre()) / (s.getWidth() / 2); return d <= 1.05f ? jmin (1.0f, d) : -1; } return s.expanded (3).contains (p) ? jlimit (0.0f, 1.0f, (p.x - s.getX()) / s.getWidth()) : -1; }
 void Pad::mouseDown (const MouseEvent& e) { processor.choose (kind); place = placeAt (e.position); held = place >= 0 && ! e.mods.isPopupMenu(); back = 0; repaint(); }
 void Pad::mouseDrag (const MouseEvent& e) { if (held) { back = (float) e.getDistanceFromDragStart(); repaint(); } }
@@ -31,22 +31,22 @@ void Pad::paint (Graphics& g)
     const auto r = getLocalBounds().toFloat().reduced (2); g.setColour (chosen ? look::gilt : look::paper.withAlpha (.35f)); g.drawRoundedRectangle (r, 5, chosen ? 2.0f : 1.0f); const auto s = shape(); const bool skin = knock::thing (kind).skin; const auto c = colourOf (kind);
     g.setColour (c.interpolatedWith (Colours::white, .55f * glow)); if (skin) g.fillEllipse (s); else g.fillRoundedRectangle (s, 8); g.setColour (c.darker (.7f)); if (skin) g.drawEllipse (s, 3); else g.drawRoundedRectangle (s, 8, 2);
     const float p = held ? place : processor.state.getRawParameterValue (KnockProcessor::id (kind, KnockProcessor::place))->load() / 10; const Point<float> at = skin ? s.getCentre().getPointOnCircumference (p * s.getWidth() / 2, 2.2f) : Point<float> (s.getX() + p * s.getWidth(), s.getCentreY()); g.setColour (Colours::white.withAlpha (.9f)); g.drawEllipse (Rectangle<float> (8, 8).withCentre (at), 3.6f); g.setColour (look::red); g.drawEllipse (Rectangle<float> (8, 8).withCentre (at), 1.8f);
-    g.setColour (look::paper); g.setFont (face (11, chosen)); g.drawFittedText (knock::thing (kind).name, r.withTrimmedTop (84).withHeight (16).toNearestInt(), Justification::centred, 1, .8f); g.setFont (face (10, false, true)); g.setColour (look::gilt); g.drawText (held ? String (roundToInt (force() * 100)) + "%" : KnockProcessor::noteName (KnockProcessor::firstKey + kind), r.reduced (6, 3).removeFromTop (14), Justification::right);
+    g.setColour (look::paper); g.setFont (face (11, chosen)); g.drawFittedText (knock::thing (kind).name, r.withTrimmedTop (84).withHeight (16).toNearestInt(), Justification::centred, 1, .8f); g.setFont (face (10, false, true)); g.setColour (look::gilt); g.drawText (held ? String (roundToInt (force() * 100)) + "%" : KnockProcessor::noteName (KnockProcessor::keyOf (kind)), r.reduced (6, 3).removeFromTop (14), Justification::right);
 }
 
 // The barrel.
 Pegs::Pegs (KnockProcessor& p) : processor (p) { setTitle ("Pegs"); setTooltip ("Click to put in a peg that strikes hard, again to make it a soft one, and again to take it out. Drag to do several. Click a name to hear it"); }
-bool Pegs::find (Point<float> p, int& kind, int& at) const { kind = (int) (p.y / row); at = p.x < names ? -1 : (int) ((p.x - names) / wide()); return isPositiveAndBelow (kind, (int) knock::things) && p.y >= 0 && at < round(); }
+bool Pegs::find (Point<float> p, int& kind, int& at) const { const int l = (int) (p.y / row); kind = knock::inOrder (l); at = p.x < names ? -1 : (int) ((p.x - names) / wide()); return isPositiveAndBelow (l, (int) knock::things) && p.y >= 0 && at < round(); }
 void Pegs::mouseDown (const MouseEvent& e) { int k, at; brush = -1; if (! find (e.position, k, at)) return; if (at < 0) { processor.choose (k); processor.strikeNow (k, .75f); return; } const int was = processor.peg (k, at); brush = e.mods.isPopupMenu() ? 0 : (was + 1) % 3; processor.setPeg (k, at, brush); }
 void Pegs::mouseDrag (const MouseEvent& e) { int k, at; if (brush >= 0 && find (e.position, k, at) && at >= 0 && processor.peg (k, at) != brush) processor.setPeg (k, at, brush); }
 void Pegs::look() { const int now = processor.top, n = processor.changes * 64 + round() * 2; if (now != top || n != seen) { top = now; seen = n; repaint(); } }
 void Pegs::paint (Graphics& g)
 {
-    const int n = round(); if (top >= 0) { g.setColour (look::gilt.withAlpha (.55f)); g.fillRect (names + wide() * (float) top, 0.0f, wide(), (float) getHeight()); } g.setFont (face (10.5f));
-    for (int k = 0; k < knock::things; ++k)
+    const int n = round(); if (top >= 0) { g.setColour (look::gilt.withAlpha (.55f)); g.fillRect (names + wide() * (float) top, 0.0f, wide(), (float) getHeight()); } g.setFont (face (9.5f));
+    for (int l = 0; l < knock::things; ++l)
     {
-        const float y = row * (float) k; g.setColour (look::ink); g.drawText (knock::thing (k).name, Rectangle<float> (0, y, names - 6, row), Justification::centredLeft); g.setColour (look::ink.withAlpha (.25f)); g.fillRect (names, y + row / 2, wide() * (float) n, .7f);
-        for (int i = 0; i < KnockProcessor::places; ++i) { const auto c = centre (k, i); if (i >= n) continue; const int p = processor.peg (k, i); if (p == 0) { g.setColour (look::ink.withAlpha (i % 4 == 0 ? .6f : .35f)); g.fillEllipse (Rectangle<float> (4, 4).withCentre (c)); } else { g.setColour (p == 1 ? look::red : look::red.withAlpha (.55f)); g.fillEllipse (Rectangle<float> (p == 1 ? 13.0f : 8.0f, p == 1 ? 13.0f : 8.0f).withCentre (c)); } }
+        const int k = knock::inOrder (l); const float y = row * (float) l; g.setColour (look::ink); g.drawText (knock::thing (k).name, Rectangle<float> (0, y, names - 6, row), Justification::centredLeft); g.setColour (look::ink.withAlpha (.25f)); g.fillRect (names, y + row / 2, wide() * (float) n, .7f);
+        for (int i = 0; i < KnockProcessor::places; ++i) { const auto c = centre (k, i); if (i >= n) continue; const int p = processor.peg (k, i); if (p == 0) { g.setColour (look::ink.withAlpha (i % 4 == 0 ? .6f : .35f)); g.fillEllipse (Rectangle<float> (4, 4).withCentre (c)); } else { g.setColour (p == 1 ? look::red : look::red.withAlpha (.55f)); g.fillEllipse (Rectangle<float> (p == 1 ? 11.5f : 7.0f, p == 1 ? 11.5f : 7.0f).withCentre (c)); } }
     }
 }
 
@@ -59,7 +59,7 @@ void Card::mouseUp (const MouseEvent& e) { if (! e.mods.isPopupMenu() && getLoca
 void Card::paint (Graphics& g)
 {
     const auto r = getLocalBounds().toFloat().reduced (2); const bool full = processor.kept (index); g.setColour (look::paper.withAlpha (isMouseOver() ? 1.0f : full ? .9f : .5f)); g.fillRect (r); g.setColour (look::red); g.setFont (face (11, true)); g.drawText (String (index + 1), r.reduced (4, 1).removeFromTop (14), Justification::left); if (! full) return;
-    g.setColour (look::ink); for (int k = 0; k < knock::things; ++k) for (int i = 0; i < KnockProcessor::places; ++i) if (const auto p = (processor.storedPegs (index, k) >> (2 * i)) & 3) g.fillRect (r.getX() + 14 + 3 * (float) i, r.getY() + 6 + 2.6f * (float) k, p == 1 ? 2.6f : 1.5f, 2.0f);
+    g.setColour (look::ink); for (int k = 0; k < knock::things; ++k) for (int i = 0; i < KnockProcessor::places; ++i) if (const auto p = (processor.storedPegs (index, knock::inOrder (k)) >> (2 * i)) & 3) g.fillRect (r.getX() + 14 + 3 * (float) i, r.getY() + 6 + 2.2f * (float) k, p == 1 ? 2.6f : 1.5f, 1.8f);
 }
 void Handle::paint (Graphics& g) { const auto r = getLocalBounds().toFloat().reduced (1); g.setColour (Colour (isMouseOver() ? 0xffdcb87c : 0xffceaa70)); g.fillRoundedRectangle (r, 4); g.setColour (look::ink); g.setFont (face (12)); g.drawText ("Drag as WAV", r, Justification::centred); }
 void Handle::mouseDrag (const MouseEvent& e) { if (dragging || e.getDistanceFromDragStart() < 6 || make == nullptr) return; dragging = true; if (const auto f = make(); f.existsAsFile()) DragAndDropContainer::performExternalDragDropOfFiles ({ f.getFullPathName() }, false, this); }
@@ -80,7 +80,8 @@ void KnockEditor::follow (int kind) { followed = kind; for (size_t p = 0; p < ow
 
 KnockEditor::KnockEditor (KnockProcessor& p) : AudioProcessorEditor (p), pegs (p), processor (p)
 {
-    setLookAndFeel (&style); addAndMakeVisible (content); content.setInterceptsMouseClicks (false, true); for (int i = 0; i < knock::things; ++i) { auto* q = pads.add (new Pad (p, i)); content.addAndMakeVisible (q); q->setBounds (14 + 153 * (i % 7), 42 + 108 * (i / 7), 151, 106); }
+    setLookAndFeel (&style); addAndMakeVisible (content); content.setInterceptsMouseClicks (false, true); for (int i = 0; i < knock::things; ++i) { auto* q = pads.add (new Pad (p, i)); content.addAndMakeVisible (q); }
+    for (int i = 0; i < knock::things; ++i) pads[knock::inOrder (i)]->setBounds (14 + roundToInt (119.2 * (i % 9)), 42 + 108 * (i / 9), 118, 106);
     presets.addItemList (KnockProcessor::presetNames(), 1); presets.setTextWhenNothingSelected ("Choose a set"); presets.setTitle ("Presets"); content.addAndMakeVisible (presets); presets.setBounds (240, 9, 240, 24); presets.onChange = [this] { processor.usePreset (presets.getSelectedItemIndex()); };
     const char* tip[] { "Higher or lower, in semitones", "How long it rings. Low is a hand laid on it", "What strikes it, from soft felt to bare wood", "Where it is struck. Clicking on it sets this too", "How far its pitch moves while it sounds, in semitones, as when a talking drum is squeezed", "How loud it is against the others", "Left or right" }; groups.push_back ({ "", { 14, 264, 610, 116 } }); for (size_t i = 0; i < own.size(); ++i) own[i] = dial (62 + 86 * (int) i, 270, tip[i]);
     groups.push_back ({ "", { 632, 264, 454, 116 } }); knob (676, 270, "vary", "Vary", "How much one blow differs from the next"); knob (752, 270, "output", "Output", "Loudness"); for (int i = 0; i < KnockProcessor::stores; ++i) { auto* c = cards.add (new Card (p, i)); content.addAndMakeVisible (c); c->setBounds (798 + 71 * (i % 4), 270 + 52 * (i / 4), 70, 50); }
@@ -93,11 +94,12 @@ KnockEditor::KnockEditor (KnockProcessor& p) : AudioProcessorEditor (p), pegs (p
 }
 void KnockEditor::timerCallback()
 {
+    if (const int h = processor.heard; h != key) { key = h; repaint(); }
     const int k = processor.chosen(); if (k != followed) follow (k); for (int i = 0; i < pads.size(); ++i) pads[i]->look (i == k); pegs.look(); if (const int n = processor.changes; n != seen) { seen = n; for (auto* c : cards) c->refresh(); }
 }
 void KnockEditor::paint (Graphics& g)
 {
-    g.fillAll (look::wood); g.addTransform (AffineTransform::scale ((float) getWidth() / width)); g.setColour (look::gilt); g.setFont (face (18.5f, true)); g.drawText ("The Knock Machine", 22, 6, 214, 30, Justification::centredLeft); g.setFont (face (11.5f, false, true)); g.drawText ("From " + KnockProcessor::noteName (KnockProcessor::tuneFrom) + " upwards the keys play tunes on: " + String (knock::thing (followed).name).toLowerCase(), 500, 8, 580, 26, Justification::centredLeft);
+    g.fillAll (look::wood); g.addTransform (AffineTransform::scale ((float) getWidth() / width)); g.setColour (look::gilt); g.setFont (face (18.5f, true)); g.drawText ("The Knock Machine", 22, 6, 214, 30, Justification::centredLeft); g.setFont (face (11.5f, false, true)); g.drawText ("From " + KnockProcessor::noteName (KnockProcessor::tuneFrom) + " upwards the keys play tunes on: " + String (knock::thing (followed).name).toLowerCase(), 500, 8, 390, 26, Justification::centredLeft); if (key >= 0) g.drawText ("Last key: " + KnockProcessor::noteName (key) + (key < KnockProcessor::tuneFrom && KnockProcessor::kindOn (key) < 0 ? ", which has nothing" : ""), 880, 8, 200, 26, Justification::centredRight);
     for (auto& x : groups) { g.setColour (look::panel); g.fillRoundedRectangle (x.area.toFloat(), 4); g.setColour (look::ink); g.setFont (face (12, true)); g.drawText (x.title, x.area.withTrimmedLeft (12).withTrimmedTop (4).withHeight (18), Justification::centredLeft); } g.setColour (look::red); g.setFont (face (12, true)); g.drawText (knock::thing (followed).name, 26, 267, 300, 18, Justification::centredLeft); g.setColour (look::ink); g.setFont (face (10.5f));
     static const char* names[] { "Pitch", "Ring", "Stick", "Place", "Bend", "Level", "Side" }; const auto over = [&] (const Component& c, const String& t, bool round) { const auto r = c.getBounds(); g.drawText (t, r.getX() - 8, r.getY() - (round ? 14 : 17), r.getWidth() + 16, 15, round ? Justification::centred : Justification::left); }; for (size_t i = 0; i < own.size(); ++i) over (*own[i], names[i], true); for (auto& c : controls) if (c.label.isNotEmpty()) over (*c.part, c.label, c.slider != nullptr);
 }

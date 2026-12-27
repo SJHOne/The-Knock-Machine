@@ -24,7 +24,8 @@ public:
         for (auto& t : b.tones) if (count < most && t.hertz * pitch < rate * .45) { const auto n = (size_t) count++; const double a = t.much * push (t.hertz * pitch, touch), turn = .6 * q.even() - .3; hz[n] = t.hertz; die[n] = 6.9078 / (t.die * p.ring); x[n] = (float) (a * std::sin (turn)); y[n] = (float) (a * std::cos (turn)); sum += a * a; }
         // A soft stick wakes fewer tones. They are made as strong together, so that sticks differ in sound and not in loudness.
         const double loud = .42 * thing (kind).loud * p.level * std::pow (std::max (.02, h), 1.3) / std::sqrt (sum + 1e-12); for (int i = 0; i < count; ++i) { x[(size_t) i] *= (float) loud; y[(size_t) i] *= (float) loud; }
-        while (count % 4) { const auto n = (size_t) count++; hz[n] = 0; die[n] = 1; x[n] = y[n] = 0; }
+        kick = x; kick2 = y; again = b.again; later = b.later > 0 ? (int) (b.later * rate) : -1;
+        while (count % 4) { const auto n = (size_t) count++; hz[n] = 0; die[n] = 1; x[n] = y[n] = kick[n] = kick2[n] = 0; }
         rise = 1 / (std::max (3e-5, touch * .35) * rate); grit = {}; grit.s = 91u + 17u * (uint32_t) kind + luck * 40503u; grit.even();
         const double top = std::min (b.high * std::pow (3.0, p.stick - .5), rate * .45); noise = loud * b.scuff * (.5 + p.stick) / std::sqrt ((top - b.low) / (rate / 2)); noiseFall = std::exp (-6.9078 / (b.die * rate)); noiseNow = noise; noiseRise = 1 / (.0002 * rate);
         low.clear(); high.clear(); low.low (top, rate); { const double w = 2 * pi * b.low / rate, q1 = std::cos (w), a = std::sin (w) / 1.41421356; high.set ((1 + q1) / 2, -(1 + q1), (1 + q1) / 2, 1 + a, -2 * q1, 1 - a); }
@@ -40,6 +41,7 @@ public:
     {
         if (! on) return {};
         if (tick == 0) control (wheel);
+        if (later >= 0 && later-- == 0) { for (int i = 0; i < count; ++i) { x[(size_t) i] += (float) again * kick[(size_t) i]; y[(size_t) i] += (float) again * kick2[(size_t) i]; } noiseNow += again * noise; }
         tick = (tick + 1) % 16; __m128 all = _mm_setzero_ps();
         for (int i = 0; i < count; i += 4)
         {
@@ -58,7 +60,7 @@ private:
         if (std::abs (go / last - 1) > 1e-5) { last = go; for (int i = 0; i < count; ++i) { const auto n = (size_t) i; const double w = 2 * pi * hz[n] * go / rate; if (w > 2.9) { c[n] = s[n] = 0; continue; } const double q = std::exp (-die[n] / rate); c[n] = (float) (q * std::cos (w)); s[n] = (float) (q * std::sin (w)); } }
         if (++rest < 16) return; rest = 0; float left_ = 0; for (int i = 0; i < count; ++i) left_ += std::abs (x[(size_t) i]) + std::abs (y[(size_t) i]); if (left_ < 1.5e-5f && noiseNow < 1e-5 && t > .01) on = false;
     }
-    std::array<float, most> x {}, y {}, c {}, s {}; std::array<double, most> hz {}, die {}; Biquad low, high; Random grit;
-    int count = 0, tick = 0, rest = 0; bool on = false; double rate = 48000, pitch = 1, bend = 0, glide = 0, settle = .05, last = -1, age = 0, rise = 0, noise = 0, noiseNow = 0, noiseFall = 0, noiseRise = 0, left = 1, right = 1, fading = -1, fade = 0, peak = 0;
+    std::array<float, most> x {}, y {}, c {}, s {}, kick {}, kick2 {}; std::array<double, most> hz {}, die {}; Biquad low, high; Random grit;
+    int count = 0, tick = 0, rest = 0, later = -1; bool on = false; double rate = 48000, pitch = 1, bend = 0, glide = 0, settle = .05, last = -1, age = 0, rise = 0, noise = 0, noiseNow = 0, noiseFall = 0, noiseRise = 0, left = 1, right = 1, fading = -1, fade = 0, peak = 0, again = 0;
 };
 }

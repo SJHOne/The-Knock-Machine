@@ -28,8 +28,8 @@ class Pegs : public juce::Component, public juce::SettableTooltipClient
 {
 public:
     explicit Pegs (KnockProcessor&); void paint (juce::Graphics&) override; void mouseDown (const juce::MouseEvent&) override; void mouseDrag (const juce::MouseEvent&) override; void look();
-    static constexpr float names = 124, row = 17; juce::Point<float> centre (int kind, int at) const { return { names + wide() * ((float) at + .5f), row * ((float) kind + .5f) }; }
-private: float wide() const { return ((float) getWidth() - names) / KnockProcessor::places; } bool find (juce::Point<float>, int& kind, int& at) const; int round() const { return (int) processor.state.getRawParameterValue ("round")->load(); } KnockProcessor& processor; int brush = 0, top = -1, seen = 0;
+    static constexpr float names = 124, row = 13.2f; juce::Point<float> centre (int kind, int at) const { return { names + wide() * ((float) at + .5f), row * ((float) line (kind) + .5f) }; }
+private: float wide() const { return ((float) getWidth() - names) / KnockProcessor::places; } bool find (juce::Point<float>, int& kind, int& at) const; static int line (int kind) { for (int i = 0; i < knock::things; ++i) if (knock::inOrder (i) == kind) return i; return 0; } int round() const { return (int) processor.state.getRawParameterValue ("round")->load(); } KnockProcessor& processor; int brush = 0, top = -1, seen = 0;
 };
 
 class Card : public juce::Component, public juce::SettableTooltipClient
@@ -54,5 +54,5 @@ public:
 private:
     using State = juce::AudioProcessorValueTreeState; struct Control { std::unique_ptr<juce::Component> part; juce::String label; std::unique_ptr<State::SliderAttachment> slider; std::unique_ptr<State::ButtonAttachment> button; std::unique_ptr<State::ComboBoxAttachment> box; }; struct Group { juce::String title; juce::Rectangle<int> area; };
     std::unique_ptr<juce::Slider> dial (int x, int y, const char* tip); void knob (int x, int y, const char* id, const char* label, const char* tip); void lever (int x, int y, const char* id, const char* label, const char* tip); void choice (int x, int y, int w, const char* id, const char* label, const char* tip); void follow (int kind); juce::File inDocuments() const; void save();
-    KnockProcessor& processor; look::Style style; juce::Component content; std::vector<Control> controls; std::vector<Group> groups; std::array<std::unique_ptr<State::SliderAttachment>, KnockProcessor::parts> ties; juce::ComboBox presets; juce::TextButton again { "Play again" }, bare { "Take all out" }, saver { "Save as WAV..." }; Handle handle; std::unique_ptr<juce::FileChooser> chooser; juce::TooltipWindow tips { this, 700 }; int seen = -1, followed = -1;
+    KnockProcessor& processor; look::Style style; juce::Component content; std::vector<Control> controls; std::vector<Group> groups; std::array<std::unique_ptr<State::SliderAttachment>, KnockProcessor::parts> ties; juce::ComboBox presets; juce::TextButton again { "Play again" }, bare { "Take all out" }, saver { "Save as WAV..." }; Handle handle; std::unique_ptr<juce::FileChooser> chooser; juce::TooltipWindow tips { this, 700 }; int seen = -1, followed = -1, key = -2;
 };

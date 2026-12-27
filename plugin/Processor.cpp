@@ -30,6 +30,9 @@ bool KnockProcessor::isBusesLayoutSupported (const BusesLayout& l) const { const
 void KnockProcessor::prepareToPlay (double rate, int) { engine.prepare (rate); asked = -1; wheel = 0; free = 0; }
 double KnockProcessor::tuned (int kind, int note) { const double t = knock::thing (kind).tone; return knock::hertz (note) * std::pow (2.0, std::round (std::log2 (t / knock::hertz (tuneFrom + 12)))) / t; }
 
+int KnockProcessor::kindOn (int note) { static const int blocks[] { knock::temple1, knock::temple2, knock::templeBlock, knock::temple4, knock::temple5 }; const int n = note - firstKey; return n < 0 ? -1 : n <= knock::tin ? n : n < 19 ? blocks[n - 14] : -1; }
+int KnockProcessor::keyOf (int kind) { for (int n = tuneFrom; --n >= firstKey;) if (kindOn (n) == kind) return n; return -1; }
+
 knock::Settings KnockProcessor::settings (bool still) const
 {
     knock::Settings s; for (size_t i = 0; i < knock::things; ++i) { const auto v = [&] (int p) { return (double) own[i][(size_t) p]->load(); }; auto& t = s.strike[i]; t.pitch = std::pow (2.0, v (pitch) / 12); t.ring = std::pow (2.0, (v (ring) - 5) / 1.8); t.stick = v (stick) / 10; t.place = v (place) / 10; t.bend = v (bend); t.level = v (level) <= -35.9 ? 0 : knock::gain (v (level)); t.side = (v (side) + 10) / 20; }
@@ -58,7 +61,7 @@ void KnockProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer& messa
         for (; next != messages.end() && (*next).samplePosition <= i; ++next)
         {
             const auto m = (*next).getMessage();
-            if (m.isNoteOn()) { const int n = m.getNoteNumber(); if (n >= tuneFrom) strike (chosen(), m.getFloatVelocity(), tuned (chosen(), n)); else if (isPositiveAndBelow (n - firstKey, (int) knock::things)) strike (n - firstKey, m.getFloatVelocity(), 1); }
+            if (m.isNoteOn()) { const int n = m.getNoteNumber(); if (n >= tuneFrom) strike (chosen(), m.getFloatVelocity(), tuned (chosen(), n)); else if (const int k = kindOn (n); k >= 0) strike (k, m.getFloatVelocity(), 1); heard = n; }
             else if (m.isPitchWheel()) { wheel = 2.0 * (m.getPitchWheelValue() - 8192) / 8192; s.bend = std::pow (2.0, wheel / 12); } else if (m.isAllNotesOff() || m.isAllSoundOff()) engine.allOff();
         }
         const auto v = engine.next (s); if (right != nullptr) { out[i] = (float) v.left; right[i] = (float) v.right; } else out[i] = (float) ((v.left + v.right) / 2);
@@ -126,7 +129,8 @@ static const std::vector<Preset>& presets()
         { "Something at the door", { { "chosen", door }, { "t10pitch", -13 }, { "t10ring", 7.5 }, { "t10stick", 2 }, { "plate", 1 }, { "platetime", 6 }, { "platemuch", 6 }, { "round", 16 }, { "step", 4 } }, { { door, "X...X...X......." }, { greatDrum, "............o..." } } },
         { "Kitchen cupboard", { { "vary", 5 }, { "tape", 1 }, { "drive", 4 }, { "chosen", tin } }, { { tin, "X..o..X...o..o.." }, { door, "....X.......X..." }, { castanets, "..o.o.o...oo..o." }, { coconut, "X.....X..X......" } } },
         { "Talking, far away", { { "chosen", talkingDrum }, { "t4bend", 7 }, { "filter", 1 }, { "highcut", 1800 }, { "echo", 1 }, { "echosync", 5 }, { "plate", 1 }, { "platemuch", 5 } }, { { talkingDrum, "X.....X...o....." } } },
-        { "Small machine, on tape", { { "round", 14 }, { "step", 2 }, { "tape", 1 }, { "drive", 7 }, { "wobble", 3 }, { "echo", 1 }, { "echosync", 6 }, { "again", 5 }, { "chosen", templeBlock } }, { { templeBlock, "X..o..X..o...." }, { woodBlock, "..o...o...X..." }, { slitDrum, "X......X......" }, { castanets, "....o.....o.oo" } } } };
+        { "Small machine, on tape", { { "round", 14 }, { "step", 2 }, { "tape", 1 }, { "drive", 7 }, { "wobble", 3 }, { "echo", 1 }, { "echosync", 6 }, { "again", 5 }, { "chosen", templeBlock } }, { { templeBlock, "X..o..X..o...." }, { woodBlock, "..o...o...X..." }, { slitDrum, "X......X......" }, { castanets, "....o.....o.oo" } } },
+        { "Five temple blocks", { { "chosen", templeBlock }, { "plate", 1 }, { "platemuch", 1.5 } }, { { temple5, "X.......X......." }, { temple4, "..X......o......" }, { templeBlock, "...X..o...X....." }, { temple2, ".....X......X..." }, { temple1, ".......X......X." } } } };
     return all;
 }
 StringArray KnockProcessor::presetNames() { StringArray n; for (auto& p : presets()) n.add (p.name); return n; }

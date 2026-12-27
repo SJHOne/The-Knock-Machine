@@ -20,7 +20,7 @@ int main (int argc, char** argv)
     _mm_setcsr (_mm_getcsr() | 0x8040);
     if (argc > 2) { for (int k = 0; k < things; ++k) { Settings s; s.strike[(size_t) k].bend = 0; s.strike[(size_t) k].side = .5; const auto y = one (k, s, 1, 2.2); std::vector<float> f; for (double v : y) f.push_back ((float) v); if (auto* o = std::fopen ((std::string (argv[2]) + "/" + std::to_string (k) + ".f32").c_str(), "wb")) { std::fwrite (f.data(), 4, f.size(), o); std::fclose (o); } } return 0; }
     check (peak (run (.3, {}, [] (Engine&, int) {})) == 0, "silent until struck");
-    const double spent[] { 675, 227, 153, 94, 0, 492, 75, 55, 114, 400, 115, 21, 47, 136 };             // ms, in the trials
+    const double spent[] { 675, 227, 153, 94, 0, 492, 75, 55, 114, 400, 0, 21, 47, 136, 140, 127, 104, 93 };             // ms, in the trials
     for (int k = 0; k < things; ++k)
     {
         const std::string name = thing (k).name; const auto y = one (k); check (std::abs (y[0]) < .02 && peak (y) > .2 && peak (y) < .72, name + " starts from nothing and is loud enough, peak", peak (y)); if (spent[k] > 0) check (std::abs (std::log2 (gone (y) / spent[k])) < .5, "   and is over as soon as in the trials, ms", gone (y));
@@ -30,6 +30,8 @@ int main (int argc, char** argv)
     }
     {   // Pitches.
         for (auto [k, f] : { std::pair<int, double> { greatDrum, 62 }, { claves, 2480 }, { woodBlock, 880 }, { templeBlock, 420 }, { slitDrum, 138 } }) { const double h = loudest (one (k), f * .8, f * 1.25, k == greatDrum ? .3 : .005, k == greatDrum ? .9 : .1); check (std::abs (h / f - 1) < .02, std::string (thing (k).name) + " is at its pitch, c/s", h); }
+        for (int k : { temple1, temple2, temple4, temple5 }) { const double f = thing (k).tone, h = loudest (one (k), f * .8, f * 1.25, .005, .1); check (std::abs (h / f - 1) < .02, std::string (thing (k).name) + " is at its pitch, c/s", h); }
+        { const auto y = one (door); double all = 0, knock_ = 0, dull = 0; for (double f = 60; f < 4000; f += 5) { double c = 0, d = 0; for (size_t i = 0; i < 7680; ++i) { c += y[i] * std::cos (2 * pi * f * (double) i / 48000); d += y[i] * std::sin (2 * pi * f * (double) i / 48000); } const double v = c * c + d * d; /* no window: the knock is in the first few ms */ all += v; if (f >= 500 && f < 1400) knock_ += v; if (f < 180) dull += v; } check (knock_ / all > .35 && dull / all < .3, "the door knocks more than it thumps, as real ones do: share from 500 to 1400 c/s", knock_ / all); }
         const double up = loudest (one (slitDrum, {}, .8, 1, 48000, 1.5), 150, 300, .02, .3); check (std::abs (up / 207 - 1) < .015, "a fifth up is a fifth up, c/s", up);
         const auto y = one (greatDrum, {}, 1); const double a = loudest (y, 50, 95, 0, .09), b = loudest (y, 50, 95, .4, .9); check (a > 1.04 * b, "a hard blow starts high and settles", a / b);
         Settings s; s.strike[talkingDrum].bend = 7; const auto t = one (talkingDrum, s, .8); check (loudest (t, 120, 320, .3, .45) > 1.4 * loudest (t, 120, 320, 0, .06), "the talking drum rises as it is squeezed", loudest (t, 120, 320, .3, .45));

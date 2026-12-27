@@ -20,6 +20,8 @@ public:
 
     // The keys. Each thing has its own, upwards from here, with room for more. Above them, the chosen thing plays tunes.
     static constexpr int firstKey = 36, tuneFrom = 60;
+    /** What a key strikes, or -1. The five temple blocks are together, from D2 up. */
+    static int kindOn (int note); static int keyOf (int kind);
     static juce::String noteName (int note) { return juce::MidiMessage::getMidiNoteName (note, true, true, 3); }
     /** What makes a thing sound a key's note, in the octave that suits it. */
     static double tuned (int kind, int note);
@@ -39,7 +41,7 @@ public:
     bool writeWav (const juce::File&) const; juce::AudioBuffer<float> rendered (double rate) const;
 
     juce::AudioProcessorValueTreeState state; knock::Settings settings (bool still = false) const;
-    std::atomic<int> changes { 0 }, lastKind { 0 }, top { -1 /* the place at the top of the barrel */ }; std::atomic<float> lastHard { .8f }, loud { 0 }; std::atomic<double> lastRatio { 1 }; std::array<std::atomic<float>, knock::things> glow {};
+    std::atomic<int> changes { 0 }, lastKind { 0 }, heard { -1 /* the last key */ }, top { -1 /* the place at the top of the barrel */ }; std::atomic<float> lastHard { .8f }, loud { 0 }; std::atomic<double> lastRatio { 1 }; std::array<std::atomic<float>, knock::things> glow {};
 private:
     float value (const char* name) const { return state.getRawParameterValue (name)->load(); } void put (juce::RangedAudioParameter&, float); std::array<std::array<std::atomic<float>*, parts>, knock::things> own {}; std::array<std::atomic<uint32_t>, knock::things> pegs {}; std::array<juce::ValueTree, stores> store;
     static bool stays (const juce::String& name) { return name == "output" || name == "turn"; }         // cards and presets leave these alone
